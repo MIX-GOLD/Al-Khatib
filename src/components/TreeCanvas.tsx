@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef } from 'react';
+import { Maximize2, Minus, Plus } from 'lucide-react';
 import {
   FamilyTreeDocument,
   ThemeDefinition,
@@ -10,6 +11,7 @@ import {
   applyPinchStep,
   clampTransformToBounds,
   clampZoom,
+  estimatePanVelocity,
   getCoverMinZoom,
   zoomAroundPoint,
 } from '../utils/canvasTransform';
@@ -42,6 +44,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
 
   const activePointersRef = useRef<Map<number, Point2D>>(new Map());
   const dragStartRef = useRef<Point2D | null>(null);
+  const lastPointerTimeRef = useRef<number | null>(null);
   const didDragRef = useRef(false);
   const suppressNextClickRef = useRef(false);
 
@@ -242,6 +245,24 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
     [layout.nodes, getViewportBounds, treeOffsetX, treeOffsetY, ensureAnimationLoop]
   );
 
+  const zoomByFactor = useCallback(
+    (factor: number) => {
+      const bounds = getViewportBounds();
+      if (!bounds) return;
+
+      velocityRef.current = { x: 0, y: 0 };
+      targetRef.current = zoomAroundPoint(
+        targetRef.current,
+        targetRef.current.zoom * factor,
+        bounds.viewportWidth / 2,
+        bounds.viewportHeight / 2,
+        bounds
+      );
+      ensureAnimationLoop();
+    },
+    [getViewportBounds, ensureAnimationLoop]
+  );
+
   useEffect(() => {
     fitToScreen(true);
     const el = viewportRef.current;
@@ -299,12 +320,14 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
     activePointersRef.current.set(e.pointerId, pt);
     isInteractingRef.current = true;
     velocityRef.current = { x: 0, y: 0 };
+    lastPointerTimeRef.current = performance.now();
 
     if (activePointersRef.current.size === 1) {
       dragStartRef.current = pt;
       didDragRef.current = false;
     } else {
       // Multi-touch pinch started
+      lastPointerTimeRef.current = null;
       didDragRef.current = true;
       suppressNextClickRef.current = true;
     }
@@ -318,6 +341,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
     const nextPt: Point2D = { x: e.clientX - rect.left, y: e.clientY - rect.top };
     const prevPt = activePointersRef.current.get(e.pointerId)!;
     const bounds = getViewportBounds();
+    const now = performance.now();
 
     if (activePointersRef.current.size === 1) {
       const dx = nextPt.x - prevPt.x;
@@ -343,14 +367,17 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
         const clamped = clampTransformToBounds(rawNext, bounds);
         targetRef.current = clamped;
         currentRef.current = clamped;
+        const elapsedMs = now - (lastPointerTimeRef.current ?? now - 16.6667);
+        const sampledVelocity = estimatePanVelocity(velocityRef.current, { x: dx, y: dy }, elapsedMs);
         velocityRef.current = {
-          x: clamped.x === rawNext.x ? dx * 0.75 : 0,
-          y: clamped.y === rawNext.y ? dy * 0.75 : 0,
+          x: clamped.x === rawNext.x ? sampledVelocity.x : 0,
+          y: clamped.y === rawNext.y ? sampledVelocity.y : 0,
         };
         commitDomTransform(currentRef.current);
       }
 
       activePointersRef.current.set(e.pointerId, nextPt);
+      lastPointerTimeRef.current = now;
     } else if (activePointersRef.current.size === 2) {
       const entries = Array.from(activePointersRef.current.entries());
       const otherEntry = entries.find(([id]) => id !== e.pointerId);
@@ -361,6 +388,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
       targetRef.current = stepped;
       currentRef.current = stepped;
       velocityRef.current = { x: 0, y: 0 };
+      lastPointerTimeRef.current = null;
       commitDomTransform(stepped);
 
       activePointersRef.current.set(e.pointerId, nextPt);
@@ -372,6 +400,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
 
     if (activePointersRef.current.size === 0) {
       isInteractingRef.current = false;
+      lastPointerTimeRef.current = null;
       if (didDragRef.current) {
         ensureAnimationLoop();
       }
@@ -383,6 +412,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
       const remaining = Array.from(activePointersRef.current.values())[0];
       dragStartRef.current = remaining;
       velocityRef.current = { x: 0, y: 0 };
+      lastPointerTimeRef.current = performance.now();
     }
   };
 
@@ -392,6 +422,40 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
       style={{ backgroundColor: theme.canvasBg }}
       className="relative flex flex-1 flex-col overflow-hidden min-h-[500px] lg:min-h-0 lg:h-full"
     >
+      <div
+        role="group"
+        aria-label="التحكم في عرض شجرة العائلة"
+        className="absolute bottom-4 left-4 z-20 flex items-center gap-1 rounded-xl border border-black/10 bg-white/95 p-1.5 shadow-lg backdrop-blur-sm"
+      >
+        <button
+          type="button"
+          aria-label="تصغير"
+          title="تصغير"
+          onClick={() => zoomByFactor(0.8)}
+          className="flex h-10 w-10 items-center justify-center rounded-lg text-[#1C1917] transition-colors hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B]"
+        >
+          <Minus size={18} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          aria-label="تكبير"
+          title="تكبير"
+          onClick={() => zoomByFactor(1.25)}
+          className="flex h-10 w-10 items-center justify-center rounded-lg text-[#1C1917] transition-colors hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B]"
+        >
+          <Plus size={18} aria-hidden="true" />
+        </button>
+        <span aria-hidden="true" className="mx-0.5 h-6 w-px bg-black/10" />
+        <button
+          type="button"
+          aria-label="ملاءمة الشجرة للشاشة"
+          title="ملاءمة الشجرة للشاشة"
+          onClick={() => fitToScreen(false)}
+          className="flex h-10 w-10 items-center justify-center rounded-lg text-[#1C1917] transition-colors hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B]"
+        >
+          <Maximize2 size={18} aria-hidden="true" />
+        </button>
+      </div>
       {/* Pure Edge-to-Edge Pan & Pinch-Zoom Canvas */}
       <div
         ref={viewportRef}

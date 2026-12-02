@@ -6,6 +6,7 @@ import {
   applyPinchStep,
   clampTransformToBounds,
   clampZoom,
+  estimatePanVelocity,
   getCoverMinZoom,
   getDistance,
   getMidpoint,
@@ -68,4 +69,22 @@ test('getCoverMinZoom and clampTransformToBounds prevent zooming or panning outs
   const zoomedIn = clampTransformToBounds({ x: -20000, y: -5000, zoom: 1.0 }, bounds);
   assert.equal(zoomedIn.x, bounds.viewportWidth - bounds.contentWidth);
   assert.equal(zoomedIn.y, bounds.viewportHeight - bounds.contentHeight);
+});
+
+test('estimatePanVelocity normalizes input speed across pointer event rates', () => {
+  const at60Hz = estimatePanVelocity({ x: 0, y: 0 }, { x: 6, y: 0 }, 16.6667);
+  const at120Hz = estimatePanVelocity({ x: 0, y: 0 }, { x: 3, y: 0 }, 8.3333);
+
+  assert.ok(Math.abs(at60Hz.x - at120Hz.x) < 0.001);
+  assert.equal(at60Hz.y, 0);
+});
+
+test('estimatePanVelocity smooths movement, limits spikes, and clears stale samples', () => {
+  const smoothed = estimatePanVelocity({ x: 4, y: 0 }, { x: 8, y: 0 }, 16.6667);
+  assert.ok(smoothed.x > 4);
+  assert.ok(smoothed.x < 8.1);
+
+  const capped = estimatePanVelocity({ x: 0, y: 0 }, { x: 5000, y: -5000 }, 1);
+  assert.deepEqual(capped, { x: 14.4, y: -14.4 });
+  assert.deepEqual(estimatePanVelocity({ x: 5, y: -2 }, { x: 2, y: 3 }, 150), { x: 0, y: 0 });
 });

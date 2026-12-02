@@ -110,6 +110,32 @@ export interface Point2D {
   y: number;
 }
 
+/**
+ * Estimate drag velocity in pixels per 60 Hz frame, smoothing pointer noise
+ * while keeping the inertial glide consistent across input event rates.
+ */
+export function estimatePanVelocity(
+  previousVelocity: Point2D,
+  delta: Point2D,
+  elapsedMs: number,
+  smoothing = 0.4
+): Point2D {
+  if (!Number.isFinite(elapsedMs) || elapsedMs <= 0 || elapsedMs > 120) {
+    return { x: 0, y: 0 };
+  }
+
+  const blend = Math.min(Math.max(smoothing, 0), 1);
+  const frameScale = 1000 / (60 * elapsedMs);
+  const maxFrameVelocity = 36;
+  const sampleX = Math.min(Math.max(delta.x * frameScale, -maxFrameVelocity), maxFrameVelocity);
+  const sampleY = Math.min(Math.max(delta.y * frameScale, -maxFrameVelocity), maxFrameVelocity);
+
+  return {
+    x: previousVelocity.x * (1 - blend) + sampleX * blend,
+    y: previousVelocity.y * (1 - blend) + sampleY * blend,
+  };
+}
+
 export function getDistance(p1: Point2D, p2: Point2D): number {
   const dx = p2.x - p1.x;
   const dy = p2.y - p1.y;
