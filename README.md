@@ -1,11 +1,38 @@
-<div align="center">
+# آل الخطيب — شجرة العائلة
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+تطبيق ويب تفاعلي لتصميم وعرض شجرة عائلة آل الخطيب. مبني باستخدام React وTypeScript وVite، ويحفظ إعدادات التصميم في تخزين المتصفح المحلي.
 
-  <h1>Built with AI Studio</h2>
+## التشغيل محليًا
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+**المتطلبات:** Node.js 22.12 أو أحدث وnpm.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+```bash
+npm ci
+npm run dev
+```
 
-</div>
+## النشر على Vercel
+
+المشروع مجهز بإعداد `vercel.json`، ويستخدم أوامر وإعدادات البناء التالية:
+
+- إطار العمل: Vite
+- أمر التثبيت: `npm ci`
+- أمر البناء: `npm run build`
+- مجلد النشر: `dist`
+- إصدار Node.js: 22.12 أو أحدث
+
+### نشر تلقائي عند تحديث GitHub
+
+1. ارفع ملفات المشروع إلى مستودع GitHub.
+2. من لوحة Vercel اختر **Add New → Project**، ثم استورد المستودع.
+3. اترك إعدادات البناء أعلاه كما هي، وأكمل النشر.
+4. بعد ربط المستودع، سيبني Vercel وينشر تلقائيًا عند دفع التغييرات إلى الفرع المرتبط ببيئة الإنتاج.
+
+لا يحتاج هذا التطبيق إلى متغيرات بيئة لكي يعمل. إعدادات التصميم تُحفظ محليًا في متصفح كل زائر؛ ولا تُزامَن تلقائيًا بين الأجهزة أو المستخدمين.
+
+## الفحوصات
+
+```bash
+npm run build
+npm run lint
+```

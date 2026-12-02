@@ -1,0 +1,6 @@
+{
+  "name": "سجل النسب — مصمم شجرة العائلة",
+  "description": "استوديو تفاعلي لتصميم وتخصيص شجرة العائلة العربية مع أنماط تراثية ومعاصرة وتصدير عالي الدقة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
