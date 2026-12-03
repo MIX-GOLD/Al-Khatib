@@ -38,6 +38,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
   const targetRef = useRef<CanvasTransformState>({ x: 0, y: 0, zoom: 1 });
   const velocityRef = useRef<Point2D>({ x: 0, y: 0 });
   const viewportBoundsRef = useRef<ViewportContentBounds | undefined>(undefined);
+  const lastTransformCssRef = useRef('');
   const rafRef = useRef<number | null>(null);
   const pointerCommitRafRef = useRef<number | null>(null);
   const queuedPointerTransformRef = useRef<CanvasTransformState | null>(null);
@@ -83,13 +84,18 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
   const commitDomTransform = useCallback((state: CanvasTransformState) => {
     const stage = stageRef.current;
     const viewport = viewportRef.current;
-    if (stage) {
-      stage.style.transform = `translate3d(${state.x}px, ${state.y}px, 0) scale(${state.zoom})`;
+    const transform = `translate3d(${state.x.toFixed(2)}px, ${state.y.toFixed(2)}px, 0) scale(${state.zoom.toFixed(4)})`;
+    if (stage && lastTransformCssRef.current !== transform) {
+      stage.style.transform = transform;
+      lastTransformCssRef.current = transform;
     }
     if (viewport) {
-      viewport.setAttribute('data-zoom', state.zoom.toFixed(3));
-      viewport.setAttribute('data-pan-x', state.x.toFixed(1));
-      viewport.setAttribute('data-pan-y', state.y.toFixed(1));
+      const zoom = state.zoom.toFixed(3);
+      const panX = state.x.toFixed(1);
+      const panY = state.y.toFixed(1);
+      if (viewport.getAttribute('data-zoom') !== zoom) viewport.setAttribute('data-zoom', zoom);
+      if (viewport.getAttribute('data-pan-x') !== panX) viewport.setAttribute('data-pan-x', panX);
+      if (viewport.getAttribute('data-pan-y') !== panY) viewport.setAttribute('data-pan-y', panY);
     }
   }, []);
 
@@ -120,7 +126,8 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
 
     const tick = (now: number) => {
       const prevTime = lastTickRef.current ?? now;
-      const dtSec = Math.min(Math.max(now - prevTime, 1), 120) / 1000;
+      // A long frame should slow the animation briefly rather than cause a visible jump.
+      const dtSec = Math.min(Math.max(now - prevTime, 1), 50) / 1000;
       lastTickRef.current = now;
 
       const cur = currentRef.current;
@@ -186,6 +193,25 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
     lastTickRef.current = performance.now();
     rafRef.current = requestAnimationFrame(tick);
   }, [commitDomTransform, getViewportBounds]);
+
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        if (rafRef.current !== null) {
+          cancelAnimationFrame(rafRef.current);
+          rafRef.current = null;
+        }
+        lastTickRef.current = null;
+        velocityRef.current = { x: 0, y: 0 };
+        flushPointerTransform();
+        return;
+      }
+      ensureAnimationLoop();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, [ensureAnimationLoop, flushPointerTransform]);
 
   const fitToScreen = useCallback(
     (immediate = false) => {
