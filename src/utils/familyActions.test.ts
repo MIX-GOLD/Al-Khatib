@@ -60,7 +60,7 @@ test('addSpouseMember supports adding multiple spouses to a member', () => {
     gender: 'female',
   });
   assert.equal(res2.ok, true);
-  assert.equal(getMemberSpouseIds(res2.doc.members['m_almuneer']).length, 2);
+  assert.equal(getMemberSpouseIds(res2.doc.members['m_almuneer']).length, 3);
 });
 
 test('addRootParentMember shifts root upward and updates generations', () => {

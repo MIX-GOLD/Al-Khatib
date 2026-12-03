@@ -16,16 +16,16 @@ function hasOverlap(
   );
 }
 
-test('computeTreeLayout counts 99 family members while showing outside-family spouses and 4 reference cards', () => {
+test('computeTreeLayout counts 99 family members and displays supplied spouses without overlap', () => {
   const layout = computeTreeLayout(SEED_FAMILY_TREE);
   assert.equal(layout.stats.totalMembers, 99);
   assert.equal(layout.nodes.filter((n) => !n.isSpouseReference && !n.isSpouseOnly).length, 99);
-  assert.equal(layout.nodes.filter((n) => n.isSpouseOnly).length, 4);
-  assert.equal(layout.nodes.filter((n) => n.isSpouseReference).length, 4);
-  assert.equal(layout.nodes.length, 107);
+  assert.equal(layout.nodes.filter((n) => n.isSpouseOnly).length, 17);
+  assert.equal(layout.nodes.filter((n) => n.isSpouseReference).length, 7);
+  assert.equal(layout.nodes.length, 123);
   assert.equal(layout.stats.generations, 4);
   assert.equal(layout.parentChildLinks.length, 98);
-  assert.equal(layout.marriageLinks.length, 8);
+  assert.equal(layout.marriageLinks.length, 24);
 
   const mousaNode = layout.nodes.find((n) => n.nodeKey === 'm_mousa');
   const shafiqaNode = layout.nodes.find((n) => n.nodeKey === 'm_shafiqa');
@@ -38,6 +38,29 @@ test('computeTreeLayout counts 99 family members while showing outside-family sp
   assert.equal(tariqWife.member.name, 'هند');
   assert.ok(mousaNode.y < shafiqaNode.y && mousaNode.y < hafizaNode.y);
   assert.ok(firstGenerationChild.y - (shafiqaNode.y + shafiqaNode.height) >= 180);
+  const suppliedWives = [
+    { id: 'm_saeed_wife_sayeda_suad', name: 'سيدة السيد (سعاد)', partnerId: 'm_saeed' },
+    { id: 'm_almuneer_wife_fada_othman', name: 'فضى عثمان', partnerId: 'm_almuneer' },
+    { id: 'm_alameer_wife_amal_hafez', name: 'آمال حافظ', partnerId: 'm_alameer' },
+    { id: 'm_alsadiq_wife_rajaa_khalil', name: 'رجاء خليل', partnerId: 'm_alsadiq' },
+    { id: 'm_fathi_wife_fawzia_khalil', name: 'فوزية خليل', partnerId: 'm_fathi' },
+    { id: 'm_altahir_wife_raeesa_taha', name: 'رئيسة طه', partnerId: 'm_altahir' },
+    { id: 'm_sayed_wife_nour_alnisa_taha', name: 'نور النسا طه', partnerId: 'm_sayed' },
+    { id: 'm_saeed_mortada_wife_heba', name: 'هبة', partnerId: 'm_saeed_mortada' },
+    { id: 'm_sayed_hesham_wife_safaa_ragab', name: 'صفاء رجب', partnerId: 'm_sayed_hesham' },
+    { id: 'm_fathi_mousa_wife_salwa_hussein', name: 'سلوى حسين', partnerId: 'm_fathi_mousa' },
+    { id: 'm_almuneer_sabry_wife_nadia_issa', name: 'نادية عيسى (مصرية)', partnerId: 'm_almuneer_sabry' },
+    { id: 'm_almuneer_ahmed_wife_madiha_ashour', name: 'مديحة عاشور', partnerId: 'm_almuneer_ahmed' },
+    { id: 'm_alsadiq_magdy_wife_noha', name: 'نهى', partnerId: 'm_alsadiq_magdy' },
+    { id: 'm_medhat_wife_abeer', name: 'عبير أحمد مغازي', partnerId: 'm_saeed_medhat' },
+  ];
+  for (const wife of suppliedWives) {
+    const wifeRecord = SEED_FAMILY_TREE.members[wife.id];
+    const partnerRecord = SEED_FAMILY_TREE.members[wife.partnerId];
+    assert.equal(wifeRecord.name, wife.name);
+    assert.ok(wifeRecord.spouseIds?.includes(wife.partnerId));
+    assert.ok(partnerRecord.spouseIds?.includes(wife.id));
+  }
   assert.deepEqual(
     [1, 2, 3, 4].map((generation) =>
       layout.nodes.filter(
@@ -47,12 +70,15 @@ test('computeTreeLayout counts 99 family members while showing outside-family sp
     [14, 42, 40, 2]
   );
 
-  // Check Option 3 reference cards & target bloodline cards for all 4 intra-family couples
+  // Check reference cards and target bloodline cards for all 7 intra-family couples
   const expectedPairs = [
     { host: 'm_almuneer_osama', wife: 'm_saeed_mervat', branch: 'فرع محمد سعيد' },
     { host: 'm_sayed_magdy', wife: 'm_fathi_naglaa', branch: 'فرع محمد فتحي' },
     { host: 'm_sayed_ayman', wife: 'm_fathi_reda', branch: 'فرع محمد فتحي' },
     { host: 'm_saeed_ezzat', wife: 'm_fathi_marwa', branch: 'فرع محمد فتحي' },
+    { host: 'm_altahir_ghassan', wife: 'm_alameer_amani', branch: 'فرع محمد الأمير' },
+    { host: 'm_sabry_mousa', wife: 'm_alsadiq_sohair', branch: 'فرع محمد الصادق' },
+    { host: 'm_alsadiq_yousry', wife: 'm_altahir_nagwa', branch: 'فرع محمد الطاهر' },
   ];
   for (const pair of expectedPairs) {
     const refNode = layout.nodes.find(
@@ -91,10 +117,11 @@ test('computeTreeLayout counts 99 family members and shows spouse and reference 
   };
   const layout = computeTreeLayout(horizontalDoc);
   assert.equal(layout.stats.totalMembers, 99);
-  assert.equal(layout.nodes.filter((n) => n.isSpouseOnly).length, 4);
-  assert.equal(layout.nodes.length, 107);
+  assert.equal(layout.nodes.filter((n) => n.isSpouseOnly).length, 17);
+  assert.equal(layout.nodes.filter((n) => n.isSpouseReference).length, 7);
+  assert.equal(layout.nodes.length, 123);
   assert.equal(layout.stats.generations, 4);
-  assert.equal(layout.marriageLinks.length, 8);
+  assert.equal(layout.marriageLinks.length, 24);
 
   const rootNode = layout.nodes.find((n) => n.nodeKey === horizontalDoc.rootId);
   const lastGenerationNode = layout.nodes.find((n) => n.generation === 4);
