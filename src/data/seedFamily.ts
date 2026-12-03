@@ -885,7 +885,7 @@ export const SEED_FAMILY_TREE: FamilyTreeDocument = {
     },
     m_ayman_logaina: {
       id: 'm_ayman_logaina',
-      name: 'لوجينا',
+      name: 'لوجي',
       title: '',
       gender: 'female',
       parentId: 'm_sayed_ayman',
@@ -1068,7 +1068,7 @@ export const SEED_FAMILY_TREE: FamilyTreeDocument = {
     },
     m_ahmed_muneer_tasneem: {
       id: 'm_ahmed_muneer_tasneem',
-      name: 'تسنيم',
+      name: 'سهيلة (تسنيم)',
       title: '',
       gender: 'female',
       parentId: 'm_almuneer_ahmed',
