@@ -67,6 +67,14 @@ test('computeTreeLayout counts 99 family members and displays supplied spouses w
   assert.equal(SEED_FAMILY_TREE.members.m_alameer_amani.spouseId, null);
   assert.equal(SEED_FAMILY_TREE.members.m_altahir_nagwa.parentId, 'm_altahir');
   assert.equal(SEED_FAMILY_TREE.members.m_altahir_nagwa.spouseId, null);
+  assert.ok(
+    layout.marriageLinks.some(
+      (link) =>
+        (link.leftId === 'm_almuneer_tariq' && link.rightId === 'm_tariq_wife_mahd') ||
+        (link.leftId === 'm_tariq_wife_mahd' && link.rightId === 'm_almuneer_tariq')
+    ),
+    'Expected a visible marriage link between Tareq and Hind'
+  );
   assert.deepEqual(
     [1, 2, 3, 4].map((generation) =>
       layout.nodes.filter(

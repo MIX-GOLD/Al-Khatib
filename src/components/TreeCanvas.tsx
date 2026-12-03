@@ -672,8 +672,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
                           d={m.path}
                           fill="none"
                           stroke={strokeColor}
-                          strokeWidth={isHighlighted ? 2.4 : 1.8}
-                          strokeDasharray="4 3"
+                          strokeWidth={isHighlighted ? 3 : 2.5}
                         />
                       ) : (
                         <line
@@ -682,8 +681,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
                           x2={m.x2}
                           y2={m.y2}
                           stroke={strokeColor}
-                          strokeWidth={isHighlighted ? 2.4 : 1.8}
-                          strokeDasharray="4 3"
+                          strokeWidth={isHighlighted ? 3 : 2.5}
                         />
                       )}
                       <circle
