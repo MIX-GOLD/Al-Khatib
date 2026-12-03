@@ -16,10 +16,11 @@ function hasOverlap(
   );
 }
 
-test('computeTreeLayout lays out all 103 Al-Khatib members plus 4 intra-family reference wife cards with zero overlaps', () => {
+test('computeTreeLayout counts 99 family members while showing outside-family spouses and 4 reference cards', () => {
   const layout = computeTreeLayout(SEED_FAMILY_TREE);
-  assert.equal(layout.stats.totalMembers, 103);
-  assert.equal(layout.nodes.filter((n) => !n.isSpouseReference).length, 103);
+  assert.equal(layout.stats.totalMembers, 99);
+  assert.equal(layout.nodes.filter((n) => !n.isSpouseReference && !n.isSpouseOnly).length, 99);
+  assert.equal(layout.nodes.filter((n) => n.isSpouseOnly).length, 4);
   assert.equal(layout.nodes.filter((n) => n.isSpouseReference).length, 4);
   assert.equal(layout.nodes.length, 107);
   assert.equal(layout.stats.generations, 5);
@@ -66,7 +67,7 @@ test('computeTreeLayout lays out all 103 Al-Khatib members plus 4 intra-family r
   }
 });
 
-test('computeTreeLayout lays out all 103 Al-Khatib members and reference cards with zero overlaps in horizontal RTL mode', () => {
+test('computeTreeLayout counts 99 family members and shows spouse and reference cards in horizontal RTL mode', () => {
   const horizontalDoc = {
     ...SEED_FAMILY_TREE,
     design: {
@@ -77,7 +78,8 @@ test('computeTreeLayout lays out all 103 Al-Khatib members and reference cards w
     },
   };
   const layout = computeTreeLayout(horizontalDoc);
-  assert.equal(layout.stats.totalMembers, 103);
+  assert.equal(layout.stats.totalMembers, 99);
+  assert.equal(layout.nodes.filter((n) => n.isSpouseOnly).length, 4);
   assert.equal(layout.nodes.length, 107);
   assert.equal(layout.stats.generations, 5);
   assert.equal(layout.marriageLinks.length, 8);

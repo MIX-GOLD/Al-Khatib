@@ -682,7 +682,7 @@ export function computeTreeLayout(doc: FamilyTreeDocument): TreeLayoutResult {
       height: maxContentY + metrics.paddingY,
     },
     stats: {
-      totalMembers: nodes.filter((n) => !n.isSpouseReference).length,
+      totalMembers: nodes.filter((n) => !n.isSpouseReference && !n.isSpouseOnly).length,
       generations: maxGen,
     },
   };
