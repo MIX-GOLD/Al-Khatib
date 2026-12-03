@@ -31,7 +31,9 @@ test('computeTreeLayout counts 99 family members while showing outside-family sp
   const shafiqaNode = layout.nodes.find((n) => n.nodeKey === 'm_shafiqa');
   const hafizaNode = layout.nodes.find((n) => n.nodeKey === 'm_hafiza');
   const gen2Child = layout.nodes.find((n) => n.nodeKey === 'm_alsadiq');
-  assert.ok(mousaNode && shafiqaNode && hafizaNode && gen2Child);
+  const tariqWife = layout.nodes.find((n) => n.nodeKey === 'm_tariq_wife_mahd');
+  assert.ok(mousaNode && shafiqaNode && hafizaNode && gen2Child && tariqWife);
+  assert.equal(tariqWife.member.name, 'هند');
   assert.ok(mousaNode.y < shafiqaNode.y && mousaNode.y < hafizaNode.y);
   assert.ok(gen2Child.y - (shafiqaNode.y + shafiqaNode.height) >= 180);
 

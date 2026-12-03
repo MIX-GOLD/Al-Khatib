@@ -307,7 +307,7 @@ export const SEED_FAMILY_TREE: FamilyTreeDocument = {
     },
     m_tariq_wife_mahd: {
       id: 'm_tariq_wife_mahd',
-      name: 'مهد',
+      name: 'هند',
       title: '',
       gender: 'female',
       parentId: null,
