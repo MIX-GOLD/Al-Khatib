@@ -20,8 +20,8 @@ test('computeTreeLayout counts 99 family members and displays supplied spouses w
   const layout = computeTreeLayout(SEED_FAMILY_TREE);
   assert.equal(layout.stats.totalMembers, 99);
   assert.equal(layout.nodes.filter((n) => !n.isSpouseReference && !n.isSpouseOnly).length, 99);
-  assert.equal(layout.nodes.filter((n) => n.isSpouseOnly).length, 19);
-  assert.equal(layout.nodes.filter((n) => n.isSpouseReference).length, 5);
+  assert.equal(layout.nodes.filter((n) => n.isSpouseOnly).length, 20);
+  assert.equal(layout.nodes.filter((n) => n.isSpouseReference).length, 4);
   assert.equal(layout.nodes.length, 123);
   assert.equal(layout.stats.generations, 4);
   assert.equal(layout.parentChildLinks.length, 98);
@@ -55,6 +55,7 @@ test('computeTreeLayout counts 99 family members and displays supplied spouses w
     { id: 'm_medhat_wife_abeer', name: 'عبير أحمد مغازي', partnerId: 'm_saeed_medhat' },
     { id: 'm_altahir_ghassan_wife_amani', name: 'أماني', partnerId: 'm_altahir_ghassan' },
     { id: 'm_alsadiq_yousry_wife_najwa', name: 'نجوى', partnerId: 'm_alsadiq_yousry' },
+    { id: 'm_sabry_mousa_wife_mona', name: 'منى', partnerId: 'm_sabry_mousa' },
   ];
   for (const wife of suppliedWives) {
     const wifeRecord = SEED_FAMILY_TREE.members[wife.id];
@@ -67,6 +68,8 @@ test('computeTreeLayout counts 99 family members and displays supplied spouses w
   assert.equal(SEED_FAMILY_TREE.members.m_alameer_amani.spouseId, null);
   assert.equal(SEED_FAMILY_TREE.members.m_altahir_nagwa.parentId, 'm_altahir');
   assert.equal(SEED_FAMILY_TREE.members.m_altahir_nagwa.spouseId, null);
+  assert.equal(SEED_FAMILY_TREE.members.m_alsadiq_sohair.parentId, 'm_alsadiq');
+  assert.equal(SEED_FAMILY_TREE.members.m_alsadiq_sohair.spouseId, null);
   assert.ok(
     layout.marriageLinks.some(
       (link) =>
@@ -84,13 +87,12 @@ test('computeTreeLayout counts 99 family members and displays supplied spouses w
     [14, 42, 40, 2]
   );
 
-  // Check reference cards and target bloodline cards for all 5 intra-family couples
+  // Check reference cards and target bloodline cards for all 4 intra-family couples
   const expectedPairs = [
     { host: 'm_almuneer_osama', wife: 'm_saeed_mervat', branch: 'فرع محمد سعيد' },
     { host: 'm_sayed_magdy', wife: 'm_fathi_naglaa', branch: 'فرع محمد فتحي' },
     { host: 'm_sayed_ayman', wife: 'm_fathi_reda', branch: 'فرع محمد فتحي' },
     { host: 'm_saeed_ezzat', wife: 'm_fathi_marwa', branch: 'فرع محمد فتحي' },
-    { host: 'm_sabry_mousa', wife: 'm_alsadiq_sohair', branch: 'فرع محمد الصادق' },
   ];
   for (const pair of expectedPairs) {
     const refNode = layout.nodes.find(
@@ -129,8 +131,8 @@ test('computeTreeLayout counts 99 family members and shows spouse and reference 
   };
   const layout = computeTreeLayout(horizontalDoc);
   assert.equal(layout.stats.totalMembers, 99);
-  assert.equal(layout.nodes.filter((n) => n.isSpouseOnly).length, 19);
-  assert.equal(layout.nodes.filter((n) => n.isSpouseReference).length, 5);
+  assert.equal(layout.nodes.filter((n) => n.isSpouseOnly).length, 20);
+  assert.equal(layout.nodes.filter((n) => n.isSpouseReference).length, 4);
   assert.equal(layout.nodes.length, 123);
   assert.equal(layout.stats.generations, 4);
   assert.equal(layout.marriageLinks.length, 24);
