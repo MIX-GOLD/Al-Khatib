@@ -23,19 +23,29 @@ test('computeTreeLayout counts 99 family members while showing outside-family sp
   assert.equal(layout.nodes.filter((n) => n.isSpouseOnly).length, 4);
   assert.equal(layout.nodes.filter((n) => n.isSpouseReference).length, 4);
   assert.equal(layout.nodes.length, 107);
-  assert.equal(layout.stats.generations, 5);
+  assert.equal(layout.stats.generations, 4);
   assert.equal(layout.parentChildLinks.length, 98);
   assert.equal(layout.marriageLinks.length, 8);
 
   const mousaNode = layout.nodes.find((n) => n.nodeKey === 'm_mousa');
   const shafiqaNode = layout.nodes.find((n) => n.nodeKey === 'm_shafiqa');
   const hafizaNode = layout.nodes.find((n) => n.nodeKey === 'm_hafiza');
-  const gen2Child = layout.nodes.find((n) => n.nodeKey === 'm_alsadiq');
+  const firstGenerationChild = layout.nodes.find((n) => n.nodeKey === 'm_alsadiq');
   const tariqWife = layout.nodes.find((n) => n.nodeKey === 'm_tariq_wife_mahd');
-  assert.ok(mousaNode && shafiqaNode && hafizaNode && gen2Child && tariqWife);
+  assert.ok(mousaNode && shafiqaNode && hafizaNode && firstGenerationChild && tariqWife);
+  assert.equal(mousaNode.generation, 0);
+  assert.equal(firstGenerationChild.generation, 1);
   assert.equal(tariqWife.member.name, 'هند');
   assert.ok(mousaNode.y < shafiqaNode.y && mousaNode.y < hafizaNode.y);
-  assert.ok(gen2Child.y - (shafiqaNode.y + shafiqaNode.height) >= 180);
+  assert.ok(firstGenerationChild.y - (shafiqaNode.y + shafiqaNode.height) >= 180);
+  assert.deepEqual(
+    [1, 2, 3, 4].map((generation) =>
+      layout.nodes.filter(
+        (n) => n.generation === generation && !n.isSpouseReference && !n.isSpouseOnly
+      ).length
+    ),
+    [14, 42, 40, 2]
+  );
 
   // Check Option 3 reference cards & target bloodline cards for all 4 intra-family couples
   const expectedPairs = [
@@ -83,13 +93,13 @@ test('computeTreeLayout counts 99 family members and shows spouse and reference 
   assert.equal(layout.stats.totalMembers, 99);
   assert.equal(layout.nodes.filter((n) => n.isSpouseOnly).length, 4);
   assert.equal(layout.nodes.length, 107);
-  assert.equal(layout.stats.generations, 5);
+  assert.equal(layout.stats.generations, 4);
   assert.equal(layout.marriageLinks.length, 8);
 
   const rootNode = layout.nodes.find((n) => n.nodeKey === horizontalDoc.rootId);
-  const childNode = layout.nodes.find((n) => n.generation === 5);
-  assert.ok(rootNode && childNode);
-  assert.ok(rootNode.x > childNode.x);
+  const lastGenerationNode = layout.nodes.find((n) => n.generation === 4);
+  assert.ok(rootNode && lastGenerationNode);
+  assert.ok(rootNode.x > lastGenerationNode.x);
 
   for (let i = 0; i < layout.nodes.length; i++) {
     for (let j = i + 1; j < layout.nodes.length; j++) {
@@ -106,7 +116,7 @@ test('computeTreeLayout handles single-founder fresh tree cleanly', () => {
   const fresh = createFreshFamilyTree('سليمان الراشد', 'شجرة آل راشد');
   const layout = computeTreeLayout(fresh);
   assert.equal(layout.nodes.length, 1);
-  assert.equal(layout.stats.generations, 1);
+  assert.equal(layout.stats.generations, 0);
   assert.equal(layout.parentChildLinks.length, 0);
 
   const added = addChildMember(fresh, fresh.rootId, {
@@ -117,6 +127,6 @@ test('computeTreeLayout handles single-founder fresh tree cleanly', () => {
   assert.equal(added.ok, true);
   const updatedLayout = computeTreeLayout(added.doc);
   assert.equal(updatedLayout.nodes.length, 2);
-  assert.equal(updatedLayout.stats.generations, 2);
+  assert.equal(updatedLayout.stats.generations, 1);
   assert.equal(updatedLayout.parentChildLinks.length, 1);
 });

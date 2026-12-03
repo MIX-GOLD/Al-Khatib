@@ -262,7 +262,7 @@ export function computeTreeLayout(doc: FamilyTreeDocument): TreeLayoutResult {
   const { layoutDirection, cardStyle, connectorStyle } = doc.design;
   const metrics = getLayoutMetrics(cardStyle, layoutDirection);
   const visited = new Set<string>();
-  const measureRoot = buildMeasureTree(doc, doc.rootId, 1, metrics, layoutDirection, visited);
+  const measureRoot = buildMeasureTree(doc, doc.rootId, 0, metrics, layoutDirection, visited);
 
   if (!measureRoot) {
     return {
@@ -354,10 +354,10 @@ export function computeTreeLayout(doc: FamilyTreeDocument): TreeLayoutResult {
       : {};
 
     if (layoutDirection === 'vertical') {
-      const extraY = measure.generation >= 2 ? gen1ExtraGap : 0;
+      const extraY = measure.generation >= 1 ? gen1ExtraGap : 0;
       const y =
         metrics.paddingY +
-        (measure.generation - 1) * (metrics.cardHeight + metrics.levelGap) +
+        measure.generation * (metrics.cardHeight + metrics.levelGap) +
         extraY;
 
       if (spouses.length === 0) {
@@ -490,9 +490,9 @@ export function computeTreeLayout(doc: FamilyTreeDocument): TreeLayoutResult {
         };
       }
     } else {
-      // Horizontal RTL: Gen 1 on far right, descending leftwards
+      // Horizontal RTL: founder on far right, descendants descending leftwards
       const depthIndex = maxGen - measure.generation;
-      const extraX = measure.generation === 1 && hasWideRootBranching ? 90 : 0;
+      const extraX = measure.generation === 0 && hasWideRootBranching ? 90 : 0;
       const x = metrics.paddingX + depthIndex * (metrics.cardWidth + metrics.levelGap) + extraX;
 
       if (spouses.length === 0) {

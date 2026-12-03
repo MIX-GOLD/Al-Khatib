@@ -723,7 +723,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
                 }
                 if (m.title) ariaLabelParts.push(m.title);
                 if (dateText) ariaLabelParts.push(dateText);
-                ariaLabelParts.push(`الجيل ${node.generation}`);
+                if (node.generation > 0) ariaLabelParts.push(`الجيل ${node.generation}`);
 
                 const hasPartnerJump =
                   !node.isSpouseReference &&
