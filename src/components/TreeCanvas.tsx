@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { Maximize2, Minus, Plus } from 'lucide-react';
 import {
   FamilyTreeDocument,
   ThemeDefinition,
@@ -38,13 +37,18 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
   const currentRef = useRef<CanvasTransformState>({ x: 0, y: 0, zoom: 1 });
   const targetRef = useRef<CanvasTransformState>({ x: 0, y: 0, zoom: 1 });
   const velocityRef = useRef<Point2D>({ x: 0, y: 0 });
+  const viewportBoundsRef = useRef<ViewportContentBounds | undefined>(undefined);
   const rafRef = useRef<number | null>(null);
+  const pointerCommitRafRef = useRef<number | null>(null);
+  const queuedPointerTransformRef = useRef<CanvasTransformState | null>(null);
   const lastTickRef = useRef<number | null>(null);
   const isInteractingRef = useRef(false);
 
   const activePointersRef = useRef<Map<number, Point2D>>(new Map());
   const dragStartRef = useRef<Point2D | null>(null);
   const lastPointerTimeRef = useRef<number | null>(null);
+  const gestureRectRef = useRef<DOMRect | null>(null);
+  const gestureBoundsRef = useRef<ViewportContentBounds | undefined>(undefined);
   const didDragRef = useRef(false);
   const suppressNextClickRef = useRef(false);
 
@@ -66,12 +70,14 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
     if (!el) return undefined;
     const rect = el.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return undefined;
-    return {
+    const bounds = {
       viewportWidth: rect.width,
       viewportHeight: rect.height,
       contentWidth: posterWidth,
       contentHeight: posterHeight,
     };
+    viewportBoundsRef.current = bounds;
+    return bounds;
   }, [posterWidth, posterHeight]);
 
   const commitDomTransform = useCallback((state: CanvasTransformState) => {
@@ -87,6 +93,28 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
     }
   }, []);
 
+  const queuePointerTransform = useCallback((state: CanvasTransformState) => {
+    queuedPointerTransformRef.current = state;
+    if (pointerCommitRafRef.current !== null) return;
+
+    pointerCommitRafRef.current = requestAnimationFrame(() => {
+      pointerCommitRafRef.current = null;
+      const queued = queuedPointerTransformRef.current;
+      queuedPointerTransformRef.current = null;
+      if (queued) commitDomTransform(queued);
+    });
+  }, [commitDomTransform]);
+
+  const flushPointerTransform = useCallback(() => {
+    if (pointerCommitRafRef.current !== null) {
+      cancelAnimationFrame(pointerCommitRafRef.current);
+      pointerCommitRafRef.current = null;
+    }
+    const queued = queuedPointerTransformRef.current;
+    queuedPointerTransformRef.current = null;
+    if (queued) commitDomTransform(queued);
+  }, [commitDomTransform]);
+
   const ensureAnimationLoop = useCallback(() => {
     if (rafRef.current !== null) return;
 
@@ -96,7 +124,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
       lastTickRef.current = now;
 
       const cur = currentRef.current;
-      const bounds = getViewportBounds();
+      const bounds = viewportBoundsRef.current ?? getViewportBounds();
       let tgt = targetRef.current;
       const vel = velocityRef.current;
 
@@ -245,24 +273,6 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
     [layout.nodes, getViewportBounds, treeOffsetX, treeOffsetY, ensureAnimationLoop]
   );
 
-  const zoomByFactor = useCallback(
-    (factor: number) => {
-      const bounds = getViewportBounds();
-      if (!bounds) return;
-
-      velocityRef.current = { x: 0, y: 0 };
-      targetRef.current = zoomAroundPoint(
-        targetRef.current,
-        targetRef.current.zoom * factor,
-        bounds.viewportWidth / 2,
-        bounds.viewportHeight / 2,
-        bounds
-      );
-      ensureAnimationLoop();
-    },
-    [getViewportBounds, ensureAnimationLoop]
-  );
-
   useEffect(() => {
     fitToScreen(true);
     const el = viewportRef.current;
@@ -282,6 +292,9 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
     return () => {
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
+      }
+      if (pointerCommitRafRef.current !== null) {
+        cancelAnimationFrame(pointerCommitRafRef.current);
       }
     };
   }, []);
@@ -315,7 +328,20 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
     if (!el) return;
 
     const rect = el.getBoundingClientRect();
-    const pt: Point2D = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    if (activePointersRef.current.size === 0) {
+      gestureRectRef.current = rect;
+      gestureBoundsRef.current = {
+        viewportWidth: rect.width,
+        viewportHeight: rect.height,
+        contentWidth: posterWidth,
+        contentHeight: posterHeight,
+      };
+    }
+    const gestureRect = gestureRectRef.current ?? rect;
+    const pt: Point2D = {
+      x: e.clientX - gestureRect.left,
+      y: e.clientY - gestureRect.top,
+    };
 
     activePointersRef.current.set(e.pointerId, pt);
     isInteractingRef.current = true;
@@ -337,10 +363,10 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
     const el = viewportRef.current;
     if (!el || !activePointersRef.current.has(e.pointerId)) return;
 
-    const rect = el.getBoundingClientRect();
+    const rect = gestureRectRef.current ?? el.getBoundingClientRect();
     const nextPt: Point2D = { x: e.clientX - rect.left, y: e.clientY - rect.top };
     const prevPt = activePointersRef.current.get(e.pointerId)!;
-    const bounds = getViewportBounds();
+    const bounds = gestureBoundsRef.current ?? viewportBoundsRef.current;
     const now = performance.now();
 
     if (activePointersRef.current.size === 1) {
@@ -373,7 +399,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
           x: clamped.x === rawNext.x ? sampledVelocity.x : 0,
           y: clamped.y === rawNext.y ? sampledVelocity.y : 0,
         };
-        commitDomTransform(currentRef.current);
+        queuePointerTransform(currentRef.current);
       }
 
       activePointersRef.current.set(e.pointerId, nextPt);
@@ -389,18 +415,22 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
       currentRef.current = stepped;
       velocityRef.current = { x: 0, y: 0 };
       lastPointerTimeRef.current = null;
-      commitDomTransform(stepped);
+      queuePointerTransform(stepped);
 
       activePointersRef.current.set(e.pointerId, nextPt);
     }
   };
 
   const handlePointerUpOrCancel = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!activePointersRef.current.has(e.pointerId)) return;
     activePointersRef.current.delete(e.pointerId);
 
     if (activePointersRef.current.size === 0) {
+      flushPointerTransform();
       isInteractingRef.current = false;
       lastPointerTimeRef.current = null;
+      gestureRectRef.current = null;
+      gestureBoundsRef.current = undefined;
       if (didDragRef.current) {
         ensureAnimationLoop();
       }
@@ -422,40 +452,6 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
       style={{ backgroundColor: theme.canvasBg }}
       className="relative flex flex-1 flex-col overflow-hidden min-h-[500px] lg:min-h-0 lg:h-full"
     >
-      <div
-        role="group"
-        aria-label="التحكم في عرض شجرة العائلة"
-        className="absolute bottom-4 left-4 z-20 flex items-center gap-1 rounded-xl border border-black/10 bg-white/95 p-1.5 shadow-lg backdrop-blur-sm"
-      >
-        <button
-          type="button"
-          aria-label="تصغير"
-          title="تصغير"
-          onClick={() => zoomByFactor(0.8)}
-          className="flex h-10 w-10 items-center justify-center rounded-lg text-[#1C1917] transition-colors hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B]"
-        >
-          <Minus size={18} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          aria-label="تكبير"
-          title="تكبير"
-          onClick={() => zoomByFactor(1.25)}
-          className="flex h-10 w-10 items-center justify-center rounded-lg text-[#1C1917] transition-colors hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B]"
-        >
-          <Plus size={18} aria-hidden="true" />
-        </button>
-        <span aria-hidden="true" className="mx-0.5 h-6 w-px bg-black/10" />
-        <button
-          type="button"
-          aria-label="ملاءمة الشجرة للشاشة"
-          title="ملاءمة الشجرة للشاشة"
-          onClick={() => fitToScreen(false)}
-          className="flex h-10 w-10 items-center justify-center rounded-lg text-[#1C1917] transition-colors hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B]"
-        >
-          <Maximize2 size={18} aria-hidden="true" />
-        </button>
-      </div>
       {/* Pure Edge-to-Edge Pan & Pinch-Zoom Canvas */}
       <div
         ref={viewportRef}
