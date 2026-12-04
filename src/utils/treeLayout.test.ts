@@ -35,7 +35,7 @@ test('computeTreeLayout counts 107 family members and displays supplied spouses 
     (n) => n.isSpouseReference && n.referenceHostId === 'm_almuneer_tariq' && n.targetMemberId === 'm_sayed_hend'
   );
   assert.ok(mousaNode && shafiqaNode && hafizaNode && firstGenerationChild && tariqWife);
-  assert.equal(mousaNode.member.name, 'الشيخ موسى محمد');
+  assert.equal(mousaNode.member.name, 'الشيخ موسى محمد سليمان');
   assert.equal(mousaNode.generation, 0);
   assert.equal(firstGenerationChild.generation, 1);
   assert.equal(tariqWife.member.name, 'هند');

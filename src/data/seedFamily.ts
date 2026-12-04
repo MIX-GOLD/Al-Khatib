@@ -19,7 +19,7 @@ export const SEED_FAMILY_TREE: FamilyTreeDocument = {
   members: {
     m_mousa: {
       id: 'm_mousa',
-      name: 'الشيخ موسى محمد',
+      name: 'الشيخ موسى محمد سليمان',
       title: '',
       gender: 'male',
       birthYear: '',
