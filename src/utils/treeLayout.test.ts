@@ -16,15 +16,15 @@ function hasOverlap(
   );
 }
 
-test('computeTreeLayout counts 104 family members and displays supplied spouses without overlap', () => {
+test('computeTreeLayout counts 107 family members and displays supplied spouses without overlap', () => {
   const layout = computeTreeLayout(SEED_FAMILY_TREE);
-  assert.equal(layout.stats.totalMembers, 104);
-  assert.equal(layout.nodes.filter((n) => !n.isSpouseReference && !n.isSpouseOnly).length, 104);
+  assert.equal(layout.stats.totalMembers, 107);
+  assert.equal(layout.nodes.filter((n) => !n.isSpouseReference && !n.isSpouseOnly).length, 107);
   assert.equal(layout.nodes.filter((n) => n.isSpouseOnly).length, 22);
   assert.equal(layout.nodes.filter((n) => n.isSpouseReference).length, 5);
-  assert.equal(layout.nodes.length, 131);
+  assert.equal(layout.nodes.length, 134);
   assert.equal(layout.stats.generations, 4);
-  assert.equal(layout.parentChildLinks.length, 103);
+  assert.equal(layout.parentChildLinks.length, 106);
   assert.equal(layout.marriageLinks.length, 27);
 
   const mousaNode = layout.nodes.find((n) => n.nodeKey === 'm_mousa');
@@ -43,7 +43,7 @@ test('computeTreeLayout counts 104 family members and displays supplied spouses 
   assert.ok(firstGenerationChild.y - (shafiqaNode.y + shafiqaNode.height) >= 180);
   const suppliedWives = [
     { id: 'm_saeed_wife_sayeda_suad', name: 'سيدة السيد (سعاد)', partnerId: 'm_saeed' },
-    { id: 'm_almuneer_wife_fada_othman', name: 'فضى عثمان', partnerId: 'm_almuneer' },
+    { id: 'm_almuneer_wife_fada_othman', name: 'فضة عثمان', partnerId: 'm_almuneer' },
     { id: 'm_alameer_wife_amal_hafez', name: 'آمال حافظ', partnerId: 'm_alameer' },
     { id: 'm_alsadiq_wife_rajaa_khalil', name: 'رجاء خليل', partnerId: 'm_alsadiq' },
     { id: 'm_fathi_wife_fawzia_khalil', name: 'فوزية خليل', partnerId: 'm_fathi' },
@@ -76,6 +76,19 @@ test('computeTreeLayout counts 104 family members and displays supplied spouses 
   assert.equal(SEED_FAMILY_TREE.members.m_altahir_nagwa.spouseId, null);
   assert.equal(SEED_FAMILY_TREE.members.m_alsadiq_sohair.parentId, 'm_alsadiq');
   assert.equal(SEED_FAMILY_TREE.members.m_alsadiq_sohair.spouseId, null);
+  assert.deepEqual(SEED_FAMILY_TREE.members.m_fathi.childrenIds.slice(0, 3), [
+    'm_fathi_abeer',
+    'm_fathi_reem',
+    'm_fathi_rafaa',
+  ]);
+  assert.equal(SEED_FAMILY_TREE.members.m_fathi_reem.parentId, 'm_fathi');
+  assert.equal(SEED_FAMILY_TREE.members.m_fathi_reem.name, 'ريم');
+  assert.equal(SEED_FAMILY_TREE.members.m_fathi_rafaa.name, 'رفاه');
+  assert.deepEqual(SEED_FAMILY_TREE.members.m_alsadiq_hany.childrenIds, ['m_hany_reenad', 'm_hany_eyad']);
+  assert.equal(SEED_FAMILY_TREE.members.m_hany_reenad.name, 'ريناد');
+  assert.equal(SEED_FAMILY_TREE.members.m_hany_reenad.parentId, 'm_alsadiq_hany');
+  assert.equal(SEED_FAMILY_TREE.members.m_hany_eyad.name, 'اياد');
+  assert.equal(SEED_FAMILY_TREE.members.m_hany_eyad.parentId, 'm_alsadiq_hany');
   assert.ok(
     layout.marriageLinks.some(
       (link) =>
@@ -92,7 +105,7 @@ test('computeTreeLayout counts 104 family members and displays supplied spouses 
         (n) => n.generation === generation && !n.isSpouseReference && !n.isSpouseOnly
       ).length
     ),
-    [14, 42, 45, 2]
+    [14, 43, 47, 2]
   );
 
   const ashraf = SEED_FAMILY_TREE.members.m_alameer_ashraf;
@@ -168,7 +181,7 @@ test('computeTreeLayout counts 104 family members and displays supplied spouses 
   }
 });
 
-test('computeTreeLayout counts 104 family members and shows spouse and reference cards in horizontal RTL mode', () => {
+test('computeTreeLayout counts 107 family members and shows spouse and reference cards in horizontal RTL mode', () => {
   const horizontalDoc = {
     ...SEED_FAMILY_TREE,
     design: {
@@ -179,10 +192,10 @@ test('computeTreeLayout counts 104 family members and shows spouse and reference
     },
   };
   const layout = computeTreeLayout(horizontalDoc);
-  assert.equal(layout.stats.totalMembers, 104);
+  assert.equal(layout.stats.totalMembers, 107);
   assert.equal(layout.nodes.filter((n) => n.isSpouseOnly).length, 22);
   assert.equal(layout.nodes.filter((n) => n.isSpouseReference).length, 5);
-  assert.equal(layout.nodes.length, 131);
+  assert.equal(layout.nodes.length, 134);
   assert.equal(layout.stats.generations, 4);
   assert.equal(layout.marriageLinks.length, 27);
 
