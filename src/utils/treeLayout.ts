@@ -29,6 +29,7 @@ export interface ParentChildLink {
   id: string;
   parentId: string;
   childId: string;
+  motherId?: string;
   path: string;
 }
 
@@ -639,13 +640,24 @@ export function computeTreeLayout(doc: FamilyTreeDocument): TreeLayoutResult {
           cursor += child.subtreeBreadth + metrics.siblingGap;
         }
 
-        const parentAnchor = unitAnchors[measure.memberId];
+        const childMember = doc.members[child.memberId];
+        const motherMarriage = childMember?.motherId
+          ? marriageLinks.find(
+              (link) =>
+                (link.leftId === measure.memberId && link.rightId === childMember.motherId) ||
+                (link.rightId === measure.memberId && link.leftId === childMember.motherId)
+            )
+          : undefined;
+        const parentAnchor = motherMarriage
+          ? { anchorX: motherMarriage.midX, anchorY: motherMarriage.midY, stemDrop: 0 }
+          : unitAnchors[measure.memberId];
         const childAnchor = unitAnchors[child.memberId];
         if (parentAnchor && childAnchor) {
           parentChildLinks.push({
             id: `link_${measure.memberId}_${child.memberId}`,
             parentId: measure.memberId,
             childId: child.memberId,
+            motherId: childMember?.motherId,
             path: buildConnectorPath(
               parentAnchor.anchorX,
               parentAnchor.anchorY,

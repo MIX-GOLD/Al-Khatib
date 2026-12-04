@@ -645,7 +645,9 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
               >
                 {layout.parentChildLinks.map((link) => {
                   const isRelated =
-                    link.parentId === selectedMemberId || link.childId === selectedMemberId;
+                    link.parentId === selectedMemberId ||
+                    link.motherId === selectedMemberId ||
+                    link.childId === selectedMemberId;
                   return (
                     <path
                       key={link.id}
@@ -710,7 +712,6 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
                   doc.design.showDates && (m.birthYear || m.deathYear)
                     ? `${m.birthYear || '؟'} – ${m.deathYear || 'حاضر'}`
                     : '';
-                const motherName = m.motherId ? doc.members[m.motherId]?.name : undefined;
 
                 const metaParts: string[] = [];
                 if (doc.design.showTitles && m.title) metaParts.push(m.title);
@@ -720,7 +721,6 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
                 if (node.isSpouseReference && node.branchLabel) {
                   ariaLabelParts.push(node.branchLabel);
                 }
-                if (motherName) ariaLabelParts.push(`الأم: ${motherName}`);
                 if (m.title) ariaLabelParts.push(m.title);
                 if (dateText) ariaLabelParts.push(dateText);
                 if (node.generation > 0) ariaLabelParts.push(`الجيل ${node.generation}`);
@@ -814,16 +814,6 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
                       >
                         {m.name}
                       </span>
-
-                      {motherName && (
-                        <span
-                          data-testid={`tree-mother-${m.id}`}
-                          className="mt-1 text-[10.5px] font-medium leading-tight truncate w-full"
-                          style={{ color: theme.textSecondary }}
-                        >
-                          الأم: {motherName}
-                        </span>
-                      )}
 
                       {node.isSpouseReference && node.branchLabel && (
                         <span
