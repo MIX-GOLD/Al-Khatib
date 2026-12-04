@@ -98,6 +98,17 @@ test('computeTreeLayout counts 104 family members and displays supplied spouses 
     'm_alameer_ashraf_rami',
     'm_alameer_ashraf_donia',
   ]);
+  assert.equal(SEED_FAMILY_TREE.members.m_alameer_ashraf_lamia.motherId, 'm_alameer_ashraf_wife_sofi');
+  assert.equal(SEED_FAMILY_TREE.members.m_alameer_ashraf_rami.motherId, 'm_alameer_ashraf_wife_eva');
+  assert.equal(SEED_FAMILY_TREE.members.m_alameer_ashraf_donia.motherId, 'm_alameer_ashraf_wife_eva');
+  assert.equal(SEED_FAMILY_TREE.members.m_alameer_ehab_mahinar.motherId, undefined);
+  const ashrafCard = layout.nodes.find((n) => n.member.id === ashraf.id)!;
+  for (const wifeId of ashraf.spouseIds!) {
+    const wifeCard = layout.nodes.find((n) => n.member.id === wifeId)!;
+    assert.equal(ashrafCard.y, wifeCard.y);
+    assert.equal(ashrafCard.height, wifeCard.height);
+    assert.equal(ashrafCard.width, wifeCard.width);
+  }
   assert.deepEqual(SEED_FAMILY_TREE.members.m_alameer_ehab.childrenIds, [
     'm_alameer_ehab_mahinar',
     'm_alameer_ehab_ajiad',

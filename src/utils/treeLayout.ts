@@ -434,7 +434,7 @@ export function computeTreeLayout(doc: FamilyTreeDocument): TreeLayoutResult {
           ordered.length * metrics.cardWidth + (ordered.length - 1) * metrics.spouseGap;
         let curX = breadthCenter - totalW / 2;
         let primaryX = curX;
-        const spouseElevation = 30;
+        const spouseElevation = member.spousesSameLevel ? 0 : 30;
         const getItemY = (isPrimary: boolean) => (isPrimary ? y : y + spouseElevation);
 
         for (let i = 0; i < ordered.length; i++) {

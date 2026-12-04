@@ -17,6 +17,8 @@ export interface FamilyMember {
   deathYear?: string;
   city?: string;
   bio?: string;
+  motherId?: string;
+  spousesSameLevel?: boolean;
   parentId: string | null;
   spouseId: string | null;
   spouseIds?: string[];
