@@ -335,7 +335,7 @@ export const SEED_FAMILY_TREE: FamilyTreeDocument = {
     },
     m_almuneer_nadia: {
       id: 'm_almuneer_nadia',
-      name: 'نادية (زوزو)',
+      name: 'فوزية (زوزو)',
       title: '',
       gender: 'female',
       parentId: 'm_almuneer',
