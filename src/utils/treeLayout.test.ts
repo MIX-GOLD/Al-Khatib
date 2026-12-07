@@ -71,6 +71,10 @@ test('computeTreeLayout counts 107 family members and displays supplied spouses 
   const sonNodes = SEED_FAMILY_TREE.members.m_mousa.childrenIds
     .slice(0, 7)
     .map((id) => layout.nodes.find((node) => node.nodeKey === id)!);
+  assert.ok(
+    daughterNodes[0].x + daughterNodes[0].width < Math.min(...sonNodes.map((node) => node.x)),
+    'The vertical daughter column should be at the left edge of the root children, not in the middle.'
+  );
   assert.ok(sonNodes.every((node) => node.y === sonNodes[0].y));
   assert.equal(tariqWife.member.name, 'هند');
   assert.equal(tariqWife.member.parentId, 'm_sayed');

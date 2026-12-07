@@ -297,7 +297,8 @@ export function computeTreeLayout(doc: FamilyTreeDocument): TreeLayoutResult {
       subtreeBreadth: metrics.cardWidth,
       children: [],
     };
-    const insertionIndex = Math.floor(measureRoot.children.length / 2);
+    // In vertical flow, later siblings are placed farther left; keep the daughter column at the page edge.
+    const insertionIndex = measureRoot.children.length;
     measureRoot.children.splice(insertionIndex, 0, daughterColumn);
     const remainingChildrenBreadth =
       measureRoot.children.reduce((sum, child) => sum + child.subtreeBreadth, 0) +
