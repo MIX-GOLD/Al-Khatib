@@ -38,6 +38,15 @@ test('computeTreeLayout counts 107 family members and displays supplied spouses 
   assert.equal(mousaNode.member.name, 'الشيخ موسى محمد سليمان');
   assert.equal(mousaNode.generation, 0);
   assert.equal(firstGenerationChild.generation, 1);
+  assert.deepEqual(SEED_FAMILY_TREE.members.m_mousa.childrenIds.slice(7), [
+    'm_zainab',
+    'm_suad',
+    'm_fathia',
+    'm_fatima',
+    'm_sayeda',
+    'm_naima',
+    'm_salma',
+  ]);
   assert.equal(tariqWife.member.name, 'هند');
   assert.equal(tariqWife.member.parentId, 'm_sayed');
   assert.ok(mousaNode.y < shafiqaNode.y && mousaNode.y < hafizaNode.y);
