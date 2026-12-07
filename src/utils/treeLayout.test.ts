@@ -38,6 +38,28 @@ test('computeTreeLayout counts 107 family members and displays supplied spouses 
   assert.equal(mousaNode.member.name, 'الشيخ موسى محمد سليمان');
   assert.equal(mousaNode.generation, 0);
   assert.equal(firstGenerationChild.generation, 1);
+  const expectedLifeDates = [
+    { id: 'm_almuneer', birthYear: '1917', deathYear: '1980' },
+    { id: 'm_alameer', birthYear: '1921', deathYear: '1986' },
+    { id: 'm_alsadiq', birthYear: '1926', deathYear: '2003' },
+    { id: 'm_fathi', birthYear: '1931', deathYear: '2017' },
+    { id: 'm_saeed', birthYear: '1934', deathYear: '2007' },
+    { id: 'm_sayed', birthYear: '1923', deathYear: '2013' },
+    { id: 'm_altahir', birthYear: '1937', deathYear: '2010' },
+    { id: 'm_salma', birthYear: '1914', deathYear: '1982' },
+    { id: 'm_naima', birthYear: '1916', deathYear: '1980' },
+    { id: 'm_sayeda', birthYear: '1918', deathYear: '2007' },
+    { id: 'm_fatima', birthYear: '1920', deathYear: '2020' },
+    { id: 'm_suad', birthYear: '1941', deathYear: '2022' },
+    { id: 'm_zainab', birthYear: '1945', deathYear: '2016' },
+    { id: 'm_fathia', birthYear: '1929', deathYear: '1979' },
+  ];
+  for (const expected of expectedLifeDates) {
+    const member = SEED_FAMILY_TREE.members[expected.id];
+    assert.equal(member.birthYear, expected.birthYear, `${member.name} birth year`);
+    assert.equal(member.deathYear, expected.deathYear, `${member.name} death year`);
+  }
+  assert.equal(SEED_FAMILY_TREE.design.showDates, true);
   assert.deepEqual(SEED_FAMILY_TREE.members.m_mousa.childrenIds.slice(7), [
     'm_salma',
     'm_naima',
