@@ -326,7 +326,7 @@ export function computeTreeLayout(doc: FamilyTreeDocument): TreeLayoutResult {
   function placeVerticalRootDaughters(columnX: number): void {
     const firstDaughterY =
       metrics.paddingY + metrics.cardHeight + metrics.levelGap + gen1ExtraGap;
-    const spineX = columnX + metrics.cardWidth + metrics.siblingGap / 2;
+    const spineX = columnX - metrics.siblingGap / 2;
     const parentAnchor = unitAnchors[doc.rootId];
     const parentStemY = parentAnchor
       ? parentAnchor.anchorY + (parentAnchor.stemDrop || 0)
@@ -363,7 +363,7 @@ export function computeTreeLayout(doc: FamilyTreeDocument): TreeLayoutResult {
           parentId: doc.rootId,
           childId: member.id,
           motherId: member.motherId,
-          path: `M ${parentAnchor.anchorX} ${parentAnchor.anchorY} L ${parentAnchor.anchorX} ${parentStemY} L ${spineX} ${parentStemY} L ${spineX} ${branchY} L ${columnX + metrics.cardWidth} ${branchY}`,
+          path: `M ${parentAnchor.anchorX} ${parentAnchor.anchorY} L ${parentAnchor.anchorX} ${parentStemY} L ${spineX} ${parentStemY} L ${spineX} ${branchY} L ${columnX} ${branchY}`,
         });
       }
     });

@@ -62,12 +62,21 @@ test('computeTreeLayout counts 107 family members and displays supplied spouses 
         node.y + node.height <= layout.bounds.maxY
     )
   );
-  assert.equal(
-    layout.parentChildLinks.filter(
-      (link) => link.parentId === 'm_mousa' && daughterIds.includes(link.childId)
-    ).length,
-    daughterIds.length
+  const daughterLinks = layout.parentChildLinks.filter(
+    (link) => link.parentId === 'm_mousa' && daughterIds.includes(link.childId)
   );
+  assert.equal(daughterLinks.length, daughterIds.length);
+  daughterLinks.forEach((link, index) => {
+    const daughter = daughterNodes[index];
+    const branchY = daughter.y + daughter.height / 2;
+    const endpoint = `L ${daughter.x} ${branchY}`;
+    assert.ok(link.path.endsWith(endpoint), 'The connector should meet the left edge of each daughter card.');
+    const spine = link.path
+      .slice(0, -endpoint.length)
+      .trimEnd()
+      .match(new RegExp(`L (-?\\d+(?:\\.\\d+)?) ${branchY}$`));
+    assert.ok(spine && Number(spine[1]) < daughter.x, 'The connector spine should be left of the daughter column.');
+  });
   const sonNodes = SEED_FAMILY_TREE.members.m_mousa.childrenIds
     .slice(0, 7)
     .map((id) => layout.nodes.find((node) => node.nodeKey === id)!);
