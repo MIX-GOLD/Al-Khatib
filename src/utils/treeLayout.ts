@@ -276,11 +276,40 @@ export function computeTreeLayout(doc: FamilyTreeDocument): TreeLayoutResult {
   }
 
   const maxGen = getMaxGeneration(measureRoot);
+  const rootChildCount = measureRoot.children.length;
+  const verticalDaughterColumnId = '__vertical_root_daughters__';
+  const verticalRootDaughters =
+    layoutDirection === 'vertical'
+      ? measureRoot.children.filter((child) => {
+          const member = doc.members[child.memberId];
+          return member?.gender === 'female' && child.spouses.length === 0 && child.children.length === 0;
+        })
+      : [];
+
+  if (verticalRootDaughters.length > 0) {
+    const daughterIds = new Set(verticalRootDaughters.map((child) => child.memberId));
+    measureRoot.children = measureRoot.children.filter((child) => !daughterIds.has(child.memberId));
+    const daughterColumn: SubtreeMeasure = {
+      memberId: verticalDaughterColumnId,
+      spouses: [],
+      generation: 1,
+      unitBreadth: metrics.cardWidth,
+      subtreeBreadth: metrics.cardWidth,
+      children: [],
+    };
+    const insertionIndex = Math.floor(measureRoot.children.length / 2);
+    measureRoot.children.splice(insertionIndex, 0, daughterColumn);
+    const remainingChildrenBreadth =
+      measureRoot.children.reduce((sum, child) => sum + child.subtreeBreadth, 0) +
+      Math.max(0, measureRoot.children.length - 1) * metrics.siblingGap;
+    measureRoot.subtreeBreadth = Math.max(measureRoot.unitBreadth, remainingChildrenBreadth);
+  }
+
   const nodes: PositionedNode[] = [];
   const parentChildLinks: ParentChildLink[] = [];
   const marriageLinks: MarriageLink[] = [];
 
-  const hasWideRootBranching = measureRoot.children.length >= 4;
+  const hasWideRootBranching = rootChildCount >= 4;
   const gen1ExtraGap = hasWideRootBranching ? 140 : 0;
 
   interface UnitAnchor {
@@ -292,6 +321,52 @@ export function computeTreeLayout(doc: FamilyTreeDocument): TreeLayoutResult {
   }
 
   const unitAnchors: Record<string, UnitAnchor> = {};
+
+  function placeVerticalRootDaughters(columnX: number): void {
+    const firstDaughterY =
+      metrics.paddingY + metrics.cardHeight + metrics.levelGap + gen1ExtraGap;
+    const spineX = columnX + metrics.cardWidth + metrics.siblingGap / 2;
+    const parentAnchor = unitAnchors[doc.rootId];
+    const parentStemY = parentAnchor
+      ? parentAnchor.anchorY + (parentAnchor.stemDrop || 0)
+      : 0;
+
+    verticalRootDaughters.forEach((daughter, index) => {
+      const member = doc.members[daughter.memberId];
+      if (!member) return;
+
+      const y = firstDaughterY + index * (metrics.cardHeight + metrics.siblingGap);
+      const centerX = columnX + metrics.cardWidth / 2;
+      nodes.push({
+        nodeKey: member.id,
+        member,
+        x: columnX,
+        y,
+        width: metrics.cardWidth,
+        height: metrics.cardHeight,
+        generation: daughter.generation,
+        isSpouseOnly: false,
+        isSpouseReference: false,
+      });
+      unitAnchors[member.id] = {
+        entryX: centerX,
+        entryY: y,
+        anchorX: centerX,
+        anchorY: y + metrics.cardHeight,
+      };
+
+      if (parentAnchor) {
+        const branchY = y + metrics.cardHeight / 2;
+        parentChildLinks.push({
+          id: `link_${doc.rootId}_${member.id}`,
+          parentId: doc.rootId,
+          childId: member.id,
+          motherId: member.motherId,
+          path: `M ${parentAnchor.anchorX} ${parentAnchor.anchorY} L ${parentAnchor.anchorX} ${parentStemY} L ${spineX} ${parentStemY} L ${spineX} ${branchY} L ${columnX + metrics.cardWidth} ${branchY}`,
+        });
+      }
+    });
+  }
 
   function getBranchLabel(spouse: FamilyMember): string | undefined {
     if (!spouse.parentId) return undefined;
@@ -337,6 +412,11 @@ export function computeTreeLayout(doc: FamilyTreeDocument): TreeLayoutResult {
   }
 
   function placeNode(measure: SubtreeMeasure, breadthStart: number): void {
+    if (measure.memberId === verticalDaughterColumnId) {
+      placeVerticalRootDaughters(breadthStart);
+      return;
+    }
+
     const breadthCenter = breadthStart + measure.subtreeBreadth / 2;
     const member = doc.members[measure.memberId];
     const spouses = measure.spouses

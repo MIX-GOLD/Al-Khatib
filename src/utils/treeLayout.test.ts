@@ -47,6 +47,31 @@ test('computeTreeLayout counts 107 family members and displays supplied spouses 
     'm_suad',
     'm_zainab',
   ]);
+  const daughterIds = SEED_FAMILY_TREE.members.m_mousa.childrenIds.slice(7);
+  const daughterNodes = daughterIds.map(
+    (id) => layout.nodes.find((node) => node.nodeKey === id)!
+  );
+  assert.ok(daughterNodes.every((node) => node.x === daughterNodes[0].x));
+  assert.ok(daughterNodes.every((node, index) => index === 0 || node.y > daughterNodes[index - 1].y));
+  assert.ok(
+    daughterNodes.every(
+      (node) =>
+        node.x >= layout.bounds.minX &&
+        node.y >= layout.bounds.minY &&
+        node.x + node.width <= layout.bounds.maxX &&
+        node.y + node.height <= layout.bounds.maxY
+    )
+  );
+  assert.equal(
+    layout.parentChildLinks.filter(
+      (link) => link.parentId === 'm_mousa' && daughterIds.includes(link.childId)
+    ).length,
+    daughterIds.length
+  );
+  const sonNodes = SEED_FAMILY_TREE.members.m_mousa.childrenIds
+    .slice(0, 7)
+    .map((id) => layout.nodes.find((node) => node.nodeKey === id)!);
+  assert.ok(sonNodes.every((node) => node.y === sonNodes[0].y));
   assert.equal(tariqWife.member.name, 'هند');
   assert.equal(tariqWife.member.parentId, 'm_sayed');
   assert.ok(mousaNode.y < shafiqaNode.y && mousaNode.y < hafizaNode.y);
