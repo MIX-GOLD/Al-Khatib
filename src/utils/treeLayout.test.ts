@@ -39,6 +39,7 @@ test('computeTreeLayout counts 107 family members and displays supplied spouses 
   assert.equal(mousaNode.generation, 0);
   assert.equal(firstGenerationChild.generation, 1);
   const expectedLifeDates = [
+    { id: 'm_mousa', birthYear: '1887', deathYear: '1968' },
     { id: 'm_almuneer', birthYear: '1917', deathYear: '1980' },
     { id: 'm_alameer', birthYear: '1921', deathYear: '1986' },
     { id: 'm_alsadiq', birthYear: '1926', deathYear: '2003' },
